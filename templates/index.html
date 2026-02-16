@@ -1,0 +1,3671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教学档案文件整理系统</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #F7F8FC;
+            --bg-card: #FFFFFF;
+            --bg-sidebar: #F0F2F8;
+            --bg-input: #F4F5FA;
+            --bg-hover: #ECEEF6;
+            --accent: #4F6AF0;
+            --accent-light: #E8ECFD;
+            --accent-dark: #3B52C7;
+            --success: #34C77B;
+            --success-light: #E6F9EF;
+            --warning: #F5A623;
+            --warning-light: #FFF5E0;
+            --danger: #EF4565;
+            --danger-light: #FDE8EC;
+            --text-primary: #1A1D2E;
+            --text-secondary: #6B7294;
+            --text-muted: #9DA3C0;
+            --border: #E2E5F1;
+            --border-light: #ECEEF6;
+            --shadow-sm: 0 1px 3px rgba(79, 106, 240, 0.06);
+            --shadow-md: 0 4px 16px rgba(79, 106, 240, 0.08);
+            --shadow-lg: 0 8px 32px rgba(79, 106, 240, 0.12);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ===== Header ===== */
+        .app-header {
+            background: linear-gradient(135deg, #4F6AF0 0%, #7C8FF8 50%, #A5B4FC 100%);
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(79, 106, 240, 0.2);
+        }
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 18px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-title .icon {
+            width: 38px;
+            height: 38px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .header-title h1 {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .header-title p {
+            color: rgba(255,255,255,0.75);
+            font-size: 12px;
+            font-weight: 300;
+        }
+
+        /* ===== Tabs ===== */
+        .tab-bar {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 32px;
+            display: flex;
+            gap: 4px;
+            background: transparent;
+            transform: translateY(-1px);
+        }
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: rgba(255,255,255,0.5);
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 12px 12px 0 0;
+            transition: all 0.25s;
+            font-family: inherit;
+            backdrop-filter: blur(10px);
+        }
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.75);
+            color: var(--text-primary);
+        }
+        .tab-btn.active {
+            background: var(--bg-main);
+            color: var(--accent);
+            font-weight: 600;
+            box-shadow: 0 -2px 8px rgba(79, 106, 240, 0.08);
+        }
+
+        /* ===== Main ===== */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px 32px 60px;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* ===== Cards ===== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg-input);
+        }
+        .card-header .card-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        .card-header .card-icon.blue { background: var(--accent-light); }
+        .card-header .card-icon.green { background: var(--success-light); }
+        .card-header .card-icon.orange { background: var(--warning-light); }
+        .card-header .card-icon.red { background: var(--danger-light); }
+        .card-header h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .card-header p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+        .card-body { padding: 24px; }
+
+        /* ===== Form ===== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        .form-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .form-label .req {
+            color: var(--danger);
+            font-size: 14px;
+        }
+        .form-input, .form-select {
+            height: 44px;
+            padding: 0 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text-primary);
+            background: var(--bg-input);
+            transition: all 0.2s;
+            outline: none;
+            width: 100%;
+        }
+        .form-input:focus, .form-select:focus {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* ===== Buttons ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(79, 106, 240, 0.3);
+        }
+        .btn-primary:hover {
+            background: var(--accent-dark);
+            box-shadow: 0 4px 12px rgba(79, 106, 240, 0.4);
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border);
+        }
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        .btn-success {
+            background: var(--success);
+            color: #fff;
+        }
+        .btn-success:hover { background: #2ab86c; }
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+        .btn-danger:hover { background: #d73a58; }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        /* ===== Preview Section ===== */
+        .structure-preview {
+            background: var(--bg-input);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-top: 16px;
+            border: 1px dashed var(--border);
+        }
+        .structure-preview h4 {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+        .path-level {
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+        .path-level::before {
+            content: '';
+            position: absolute;
+            left: 4px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+        .path-level::after {
+            content: '';
+            position: absolute;
+            left: 4px;
+            top: 14px;
+            width: 12px;
+            height: 2px;
+            background: var(--border);
+        }
+        .path-level .folder-icon { margin-right: 6px; }
+
+        /* ===== File Tree ===== */
+        .file-tree {
+            font-size: 14px;
+        }
+        .tree-node {
+            margin-left: 20px;
+        }
+        .tree-root > .tree-node {
+            margin-left: 0;
+        }
+        .tree-item {
+            display: flex;
+            align-items: center;
+            padding: 7px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+            gap: 8px;
+            position: relative;
+        }
+        .tree-item:hover {
+            background: var(--bg-hover);
+        }
+        .tree-item.selected {
+            background: var(--accent-light);
+        }
+        .tree-icon {
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .tree-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 13px;
+        }
+        .tree-actions {
+            display: none;
+            gap: 4px;
+            align-items: center;
+        }
+        .tree-item:hover .tree-actions {
+            display: flex;
+        }
+        .tree-size {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-left: auto;
+            margin-right: 8px;
+        }
+        .tree-toggle {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: transform 0.2s, background 0.15s;
+            flex-shrink: 0;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+        .tree-toggle:hover { background: var(--border-light); }
+        .tree-toggle.collapsed { transform: rotate(-90deg); }
+
+        /* ===== Upload Zone ===== */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-md);
+            padding: 28px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            background: var(--bg-input);
+            position: relative;
+        }
+        .upload-zone:hover, .upload-zone.drag-over {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+        .upload-zone .upload-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+        .upload-zone p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        .upload-zone small {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* ===== Upload folder cards ===== */
+        .folder-upload-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+        .folder-upload-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+        .folder-upload-header {
+            padding: 14px 18px;
+            background: var(--bg-input);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .folder-upload-header .folder-num {
+            width: 28px;
+            height: 28px;
+            background: var(--accent);
+            color: #fff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .folder-upload-header .folder-name {
+            font-size: 14px;
+            font-weight: 500;
+            flex: 1;
+        }
+        .folder-upload-header .file-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--bg-hover);
+            padding: 2px 10px;
+            border-radius: 12px;
+        }
+        .folder-upload-header .chevron {
+            transition: transform 0.2s;
+            color: var(--text-muted);
+        }
+        .folder-upload-header .chevron.open { transform: rotate(180deg); }
+        .folder-upload-body {
+            padding: 16px 18px;
+            display: none;
+            border-top: 1px solid var(--border-light);
+        }
+        .folder-upload-body.open { display: block; }
+        .mini-upload-zone {
+            border: 1.5px dashed var(--border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            margin-bottom: 10px;
+        }
+        .mini-upload-zone:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+        .mini-upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .mini-upload-zone p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* File list in upload section */
+        .uploaded-file-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--bg-input);
+            border-radius: 8px;
+            margin-top: 6px;
+            gap: 8px;
+            font-size: 13px;
+        }
+        .uploaded-file-item .file-icon { font-size: 16px; }
+        .uploaded-file-item .file-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .uploaded-file-item .file-status {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .uploaded-file-item .file-status.ok {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        /* Custom name input */
+        .custom-name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .custom-name-row input {
+            flex: 1;
+            height: 36px;
+            padding: 0 10px;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            background: var(--bg-input);
+            outline: none;
+        }
+        .custom-name-row input:focus {
+            border-color: var(--accent);
+            background: #fff;
+        }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(26, 29, 46, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-header h3 { font-size: 16px; font-weight: 600; }
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--bg-input);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+        .modal-close:hover { background: var(--danger-light); color: var(--danger); }
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        /* ===== Preview panel ===== */
+        .preview-content {
+            background: var(--bg-input);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            max-height: 400px;
+            overflow: auto;
+            font-size: 13px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .preview-content img {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+        .preview-content iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+            border-radius: 8px;
+        }
+
+        /* ===== Stats ===== */
+        .stats-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            flex: 1;
+            min-width: 160px;
+            background: var(--bg-input);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            text-align: center;
+        }
+        .stat-card .stat-num {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .stat-card .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .stat-card.warn .stat-num { color: var(--warning); }
+        .stat-card.ok .stat-num { color: var(--success); }
+
+        /* ===== Issues list ===== */
+        .issue-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 10px 14px;
+            background: var(--warning-light);
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+        .issue-item .issue-icon {
+            color: var(--warning);
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .issue-ok {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 18px;
+            background: var(--success-light);
+            border-radius: var(--radius-sm);
+            color: var(--success);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        /* ===== Toast ===== */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .toast {
+            padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-md);
+            font-size: 14px;
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 380px;
+        }
+        .toast.success { background: var(--success); color: #fff; }
+        .toast.error { background: var(--danger); color: #fff; }
+        .toast.info { background: var(--accent); color: #fff; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ===== Rename inline ===== */
+        .rename-input {
+            height: 28px;
+            padding: 0 8px;
+            border: 1.5px solid var(--accent);
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            background: #fff;
+            outline: none;
+            width: 200px;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .main-container { padding: 16px; }
+            .header-inner { padding: 14px 16px; }
+            .tab-bar { padding: 0 16px; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ===== Custom Structure Builder ===== */
+        .layer-card {
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+            background: var(--bg-card);
+            transition: box-shadow 0.2s;
+        }
+        .layer-card:hover { box-shadow: var(--shadow-sm); }
+        .layer-card.depth-0 { border-left: 4px solid #4F6AF0; }
+        .layer-card.depth-1 { border-left: 4px solid #7C8FF8; margin-left: 24px; }
+        .layer-card.depth-2 { border-left: 4px solid #A5B4FC; margin-left: 48px; }
+        .layer-card.depth-3 { border-left: 4px solid #C7D2FE; margin-left: 72px; }
+        .layer-card.depth-4 { border-left: 4px solid #DDD6FE; margin-left: 96px; }
+        .layer-card.depth-5 { border-left: 4px solid #E9D5FF; margin-left: 120px; }
+        .layer-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+        }
+        .layer-depth-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--accent-light);
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+        .layer-header input.layer-name {
+            flex: 1;
+            height: 34px;
+            padding: 0 10px;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            background: var(--bg-input);
+            outline: none;
+            min-width: 120px;
+        }
+        .layer-header input.layer-name:focus {
+            border-color: var(--accent);
+            background: #fff;
+        }
+        .layer-header input.layer-tag {
+            width: 120px;
+            height: 34px;
+            padding: 0 8px;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: inherit;
+            background: var(--bg-input);
+            outline: none;
+        }
+        .layer-header input.layer-tag:focus {
+            border-color: var(--warning);
+            background: #fff;
+        }
+        .layer-header input.layer-tag::placeholder { font-size: 11px; }
+        .layer-type-select {
+            height: 34px;
+            padding: 0 6px;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: inherit;
+            background: var(--bg-input);
+            outline: none;
+        }
+        .layer-type-select:focus {
+            border-color: var(--accent);
+        }
+        .layer-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .layer-actions .la-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            transition: all 0.15s;
+        }
+        .layer-actions .la-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        .layer-actions .la-btn.del:hover {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+        /* Tag selector dropdown for quick clone */
+        .tag-clone-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px 10px;
+            border-top: 1px dashed var(--border-light);
+            background: var(--bg-input);
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
+        }
+        .tag-clone-row label {
+            font-size: 11px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .tag-clone-row select {
+            height: 30px;
+            padding: 0 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: inherit;
+            background: #fff;
+            flex: 1;
+            max-width: 250px;
+        }
+        .tag-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+        .tag-badge.folder-tag { background: var(--accent-light); color: var(--accent); }
+        .tag-badge.file-tag { background: var(--success-light); color: var(--success); }
+        /* Custom manage file cards */
+        .cm-folder-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .cm-folder-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: var(--bg-input);
+            cursor: pointer;
+            user-select: none;
+        }
+        .cm-folder-header:hover { background: var(--bg-hover); }
+        .cm-folder-header .cm-icon { font-size: 16px; }
+        .cm-folder-header .cm-name { flex: 1; font-size: 14px; font-weight: 500; }
+        .cm-folder-header .cm-count {
+            font-size: 11px; color: var(--text-muted);
+            background: var(--bg-hover); padding: 2px 8px; border-radius: 10px;
+        }
+        .cm-folder-header .cm-chev {
+            font-size: 10px; color: var(--text-muted); transition: transform 0.2s;
+        }
+        .cm-chev.open { transform: rotate(180deg); }
+        .cm-folder-body { display: none; padding: 12px 16px; border-top: 1px solid var(--border-light); }
+        .cm-folder-body.open { display: block; }
+
+        /* ===== Drag-sortable sub-folder list ===== */
+        .sortable-list {
+            margin-top: 10px;
+        }
+        .sortable-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-light);
+            border-radius: 8px;
+            margin-bottom: 6px;
+            cursor: grab;
+            transition: box-shadow 0.15s, border-color 0.15s, opacity 0.15s;
+            user-select: none;
+        }
+        .sortable-item:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-sm);
+        }
+        .sortable-item.dragging {
+            opacity: 0.4;
+            border-color: var(--accent);
+            box-shadow: var(--shadow-md);
+        }
+        .sortable-item.drag-over-above {
+            border-top: 2.5px solid var(--accent);
+        }
+        .sortable-item.drag-over-below {
+            border-bottom: 2.5px solid var(--accent);
+        }
+        .sortable-item .si-handle {
+            cursor: grab;
+            color: var(--text-muted);
+            font-size: 14px;
+            flex-shrink: 0;
+            padding: 2px;
+        }
+        .sortable-item .si-num {
+            width: 26px;
+            height: 26px;
+            background: var(--accent);
+            color: #fff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .sortable-item .si-name {
+            flex: 1;
+            font-size: 13px;
+            font-weight: 450;
+        }
+        .sortable-item .si-name-input {
+            flex: 1;
+            height: 30px;
+            padding: 0 8px;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            background: var(--bg-input);
+            outline: none;
+        }
+        .sortable-item .si-name-input:focus {
+            border-color: var(--accent);
+            background: #fff;
+        }
+        .sortable-item .si-actions {
+            display: flex;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+        .sortable-item .si-btn {
+            width: 26px;
+            height: 26px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: var(--text-secondary);
+            transition: all 0.15s;
+        }
+        .sortable-item .si-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+        .sortable-item .si-btn.del:hover { background: var(--danger-light); color: var(--danger); }
+        .sortable-add-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px;
+            border: 1.5px dashed var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-muted);
+            transition: all 0.15s;
+            margin-top: 4px;
+        }
+        .sortable-add-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        /* Loading spinner */
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== Check Report ===== */
+        .check-summary-banner {
+            border-radius: var(--radius-md);
+            padding: 24px 28px;
+            margin-bottom: 20px;
+        }
+        .check-summary-banner.perfect {
+            background: linear-gradient(135deg, #e6f9ef 0%, #d0f5e0 100%);
+            border: 1.5px solid #a8e6c3;
+        }
+        .check-summary-banner.has-issues {
+            background: linear-gradient(135deg, #fff5e0 0%, #ffeccc 100%);
+            border: 1.5px solid #f5d08a;
+        }
+        .check-summary-banner h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .check-summary-banner.perfect h3 { color: #1a8a4a; }
+        .check-summary-banner.has-issues h3 { color: #b87a00; }
+        .check-summary-banner .summary-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+        .course-type-pills {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .course-type-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 10px;
+            padding: 10px 16px;
+            border: 1px solid var(--border-light);
+        }
+        .course-type-pill .pill-num {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 28px;
+            text-align: center;
+        }
+        .course-type-pill .pill-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .course-type-pill .pill-info strong {
+            display: block;
+            font-size: 13px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        .course-type-pill .pill-courses {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Course report card */
+        .course-report-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border-light);
+            margin-bottom: 16px;
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+        .course-report-card:hover { box-shadow: var(--shadow-md); }
+        .course-report-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.15s;
+        }
+        .course-report-header:hover { background: var(--bg-input); }
+        .course-status-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .course-status-badge.perfect { background: var(--success-light); }
+        .course-status-badge.minor { background: var(--warning-light); }
+        .course-status-badge.problem { background: var(--danger-light); }
+        .course-report-header .course-info { flex: 1; }
+        .course-report-header .course-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .course-report-header .course-info h4 .type-tag {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+        .course-report-header .course-info .course-verdict {
+            font-size: 13px;
+            margin-top: 2px;
+        }
+        .course-verdict.ok { color: var(--success); }
+        .course-verdict.warn { color: var(--warning); }
+        .course-verdict.err { color: var(--danger); }
+        .course-report-header .course-mini-stats {
+            display: flex;
+            gap: 16px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .course-mini-stats .mini-stat { text-align: center; }
+        .course-mini-stats .mini-stat-num {
+            font-size: 16px;
+            font-weight: 700;
+            display: block;
+        }
+        .course-mini-stats .mini-stat-num.green { color: var(--success); }
+        .course-mini-stats .mini-stat-num.red { color: var(--danger); }
+        .course-mini-stats .mini-stat-num.orange { color: var(--warning); }
+        .course-report-header .chevron-check {
+            transition: transform 0.2s;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+        .chevron-check.open { transform: rotate(180deg); }
+
+        .course-report-body {
+            display: none;
+            border-top: 1px solid var(--border-light);
+        }
+        .course-report-body.open { display: block; }
+
+        /* Sub-folder check items */
+        .sub-check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border-light);
+            transition: background 0.1s;
+        }
+        .sub-check-item:last-child { border-bottom: none; }
+        .sub-check-item:hover { background: var(--bg-input); }
+        .sub-status-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .sub-status-icon.ok { background: var(--success-light); color: var(--success); }
+        .sub-status-icon.empty { background: var(--warning-light); color: var(--warning); }
+        .sub-status-icon.missing { background: var(--danger-light); color: var(--danger); }
+        .sub-check-info { flex: 1; min-width: 0; }
+        .sub-check-info .sub-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        .sub-check-info .sub-detail {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .sub-check-info .sub-files {
+            margin-top: 6px;
+        }
+        .sub-file-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            margin: 2px 4px 2px 0;
+            border: 1px solid var(--border-light);
+        }
+        .sub-file-tag.dup {
+            background: var(--danger-light);
+            color: var(--danger);
+            border-color: #f5c6cf;
+        }
+        .sub-naming-warn {
+            font-size: 11px;
+            color: var(--warning);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .extra-folder-section {
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #fde8ec 0%, #fef3f5 100%);
+            border-top: 1px solid #f5c6cf;
+        }
+        .extra-folder-section h5 {
+            font-size: 13px;
+            color: var(--danger);
+            margin-bottom: 10px;
+        }
+        .extra-folder-tag {
+            display: inline-flex;
+            font-size: 12px;
+            padding: 4px 10px;
+            background: rgba(239,69,101,0.1);
+            color: var(--danger);
+            border-radius: 6px;
+            margin: 2px 4px 2px 0;
+        }
+        /* Extra folder card - for matching/deleting unrecognized folders */
+        .extra-folder-card {
+            background: var(--bg-card);
+            border: 1.5px solid #f0c4cc;
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .extra-folder-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: #fef7f8;
+            cursor: pointer;
+            user-select: none;
+        }
+        .extra-folder-card-header:hover { background: #fdf0f2; }
+        .extra-folder-card-header .ef-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--danger-light);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .extra-folder-card-header .ef-name {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .extra-folder-card-header .ef-file-count {
+            font-size: 11px;
+            color: var(--text-muted);
+            background: var(--bg-hover);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .extra-folder-card-header .ef-chevron {
+            font-size: 10px;
+            color: var(--text-muted);
+            transition: transform 0.2s;
+        }
+        .ef-chevron.open { transform: rotate(180deg); }
+        .extra-folder-card-body {
+            display: none;
+            padding: 14px 16px;
+            border-top: 1px solid #f0c4cc;
+        }
+        .extra-folder-card-body.open { display: block; }
+        .ef-action-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .ef-action-row label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+        .ef-action-row select {
+            height: 34px;
+            padding: 0 10px;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+            background: var(--bg-input);
+            outline: none;
+            flex: 1;
+            min-width: 180px;
+            max-width: 350px;
+        }
+        .ef-action-row select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-light);
+        }
+        .ef-file-preview {
+            margin-top: 8px;
+        }
+        .ef-file-preview-title {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .ef-or-divider {
+            font-size: 11px;
+            color: var(--text-muted);
+            padding: 0 4px;
+        }
+        .no-course-found {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-muted);
+        }
+        .no-course-found .big-icon { font-size: 48px; margin-bottom: 12px; }
+
+        /* ===== Inline file management in check report ===== */
+        .sub-file-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            margin-top: 4px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-light);
+            transition: border-color 0.15s, box-shadow 0.15s;
+            font-size: 13px;
+        }
+        .sub-file-row:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-light);
+        }
+        .sub-file-row.dup-row {
+            border-color: #f5c6cf;
+            background: var(--danger-light);
+        }
+        .sub-file-row .sf-icon { font-size: 16px; flex-shrink: 0; }
+        .sub-file-row .sf-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 450;
+        }
+        .sub-file-row .sf-size {
+            font-size: 11px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .sub-file-row .sf-dup-badge {
+            font-size: 10px;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: var(--danger);
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .sf-actions {
+            display: flex;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+        .sf-actions .sf-btn {
+            width: 26px;
+            height: 26px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            background: transparent;
+            color: var(--text-secondary);
+        }
+        .sf-actions .sf-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        .sf-actions .sf-btn.pdf-btn {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .sf-actions .sf-btn.pdf-btn:hover {
+            background: var(--accent-light);
+        }
+        .sf-actions .sf-btn.del-btn:hover {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+        /* Upload mini zone inside check sub item */
+        .sub-upload-zone {
+            margin-top: 8px;
+            border: 1.5px dashed var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .sub-upload-zone:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+        .sub-upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+        /* Folder rename button in check report */
+        .sub-folder-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .sub-folder-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+        .sub-folder-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-light);
+        }
+        .sub-folder-btn.create-btn { border-color: var(--success); color: var(--success); }
+        .sub-folder-btn.create-btn:hover { background: var(--success-light); }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state .empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+        .empty-state p { font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="app-header">
+    <div class="header-inner">
+        <div class="header-title">
+            <div class="icon">📁</div>
+            <div>
+                <h1>教学档案文件整理系统</h1>
+                <p>自动创建规范文件夹结构 · 快速上传管理文件</p>
+            </div>
+        </div>
+    </div>
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('create')">📝 创建结构</button>
+        <button class="tab-btn" onclick="switchTab('manage')">📂 文件管理</button>
+        <button class="tab-btn" onclick="switchTab('check')">✅ 结构检查</button>
+        <button class="tab-btn" onclick="switchTab('custom')">🧩 自定义结构</button>
+    </div>
+</header>
+
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Main content -->
+<div class="main-container">
+
+    <!-- ===== Tab 1: Create Structure ===== -->
+    <div class="tab-content active" id="tab-create">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon blue">⚙️</div>
+                <h3>基本信息设置</h3>
+                <p>填写信息后自动生成规范的文件夹结构</p>
+            </div>
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label class="form-label"><span class="req">*</span> 存放根路径</label>
+                        <input class="form-input" id="basePath" placeholder="例如：/home/user/teaching 或 D:\教学档案" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><span class="req">*</span> 教师序号</label>
+                        <input class="form-input" id="serial" placeholder="例如：001" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><span class="req">*</span> 教师姓名</label>
+                        <input class="form-input" id="teacherName" placeholder="例如：张三" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><span class="req">*</span> 起始学年</label>
+                        <select class="form-select" id="yearStart">
+                            <option value="">选择起始年份</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><span class="req">*</span> 结束学年</label>
+                        <select class="form-select" id="yearEnd">
+                            <option value="">选择结束年份</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><span class="req">*</span> 学期</label>
+                        <select class="form-select" id="semester">
+                            <option value="">选择学期</option>
+                            <option value="1">第1学期</option>
+                            <option value="2">第2学期</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><span class="req">*</span> 课程名称</label>
+                        <input class="form-input" id="courseName" placeholder="例如：高等数学" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><span class="req">*</span> 课程属性</label>
+                        <select class="form-select" id="courseType">
+                            <option value="">选择课程属性</option>
+                            <option value="考试课">考试课</option>
+                            <option value="考查课">考查课</option>
+                            <option value="实训课">实训课</option>
+                            <option value="实习课">实习课</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="previewStructure()">👁️ 预览结构</button>
+                    <button class="btn btn-success" onclick="createStructure()">🚀 创建文件夹</button>
+                </div>
+
+                <!-- Preview -->
+                <div class="structure-preview" id="structurePreview" style="display:none;">
+                    <h4>📂 文件夹结构预览</h4>
+                    <div id="previewContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Section (shown after creation) -->
+        <div id="uploadSection" style="display:none;">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon green">📤</div>
+                    <h3>上传文件</h3>
+                    <p>点击各子文件夹展开后上传对应文件</p>
+                </div>
+                <div class="card-body" id="uploadCards">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Tab 2: File Management ===== -->
+    <div class="tab-content" id="tab-manage">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon blue">🔍</div>
+                <h3>浏览文件结构</h3>
+                <p>输入一级文件夹路径后加载文件树</p>
+            </div>
+            <div class="card-body">
+                <div style="display:flex;gap:8px;align-items:flex-end;">
+                    <div class="form-group" style="flex:1;">
+                        <label class="form-label">一级文件夹路径</label>
+                        <input class="form-input" id="scanPath" placeholder="例如：/home/user/teaching/ZR-001-张三" />
+                    </div>
+                    <button class="btn btn-primary" onclick="scanStructure()" style="height:44px;">🔍 加载</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="treeCard" style="display:none;">
+            <div class="card-header">
+                <div class="card-icon orange">🗂️</div>
+                <h3>文件树</h3>
+                <p id="treeStats"></p>
+            </div>
+            <div class="card-body">
+                <div class="file-tree tree-root" id="fileTree"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Tab 3: Structure Check ===== -->
+    <div class="tab-content" id="tab-check">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon green">✅</div>
+                <h3>文件结构检查</h3>
+                <p>检查文件夹结构是否完整、有无遗漏</p>
+            </div>
+            <div class="card-body">
+                <div style="display:flex;gap:8px;align-items:flex-end;">
+                    <div class="form-group" style="flex:1;">
+                        <label class="form-label">一级文件夹路径</label>
+                        <input class="form-input" id="checkPath" placeholder="例如：/home/user/teaching/ZR-001-张三" />
+                    </div>
+                    <button class="btn btn-success" onclick="checkStructure()" style="height:44px;">✅ 检查</button>
+                </div>
+                <div id="checkResult" style="margin-top:16px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Tab 4: Custom Structure ===== -->
+    <div class="tab-content" id="tab-custom">
+
+        <!-- Template bar -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon blue">💾</div>
+                <h3>模板管理</h3>
+                <p>保存和加载自定义文件结构模板，方便复用</p>
+            </div>
+            <div class="card-body">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;">
+                    <div class="form-group" style="flex:1;min-width:200px;">
+                        <label class="form-label">已保存的模板</label>
+                        <select class="form-select" id="tplSelect" onchange="onTplSelectChange()">
+                            <option value="">— 新建空白模板 —</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="loadTemplate()">📂 加载模板</button>
+                    <button class="btn btn-danger btn-sm" id="tplDeleteBtn" style="display:none;" onclick="deleteTemplate()">🗑 删除模板</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preset: standard five-level structure quick fill -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon green">⚡</div>
+                <h3>快速加载标准五级结构</h3>
+                <p>填写信息后一键生成标准教学档案结构到设计器中，再按需修改</p>
+            </div>
+            <div class="card-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">教师序号</label>
+                        <input class="form-input" id="preSerial" placeholder="例如：001" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">教师姓名</label>
+                        <input class="form-input" id="preName" placeholder="例如：张三" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">起始学年</label>
+                        <select class="form-select" id="preYearStart"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">结束学年</label>
+                        <select class="form-select" id="preYearEnd"></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">学期</label>
+                        <select class="form-select" id="preSemester">
+                            <option value="1">第1学期</option>
+                            <option value="2">第2学期</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">课程属性</label>
+                        <select class="form-select" id="preCourseType">
+                            <option value="考试课">考试课</option>
+                            <option value="考查课">考查课</option>
+                            <option value="实训课">实训课</option>
+                            <option value="实习课">实习课</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">课程名称</label>
+                        <input class="form-input" id="preCourseName" placeholder="例如：高等数学" />
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="loadPresetStructure()">⚡ 生成到设计器</button>
+                    <span style="font-size:12px;color:var(--text-muted);line-height:36px;">生成后可在下方设计器中自由增删改</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Builder -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-icon orange">🧩</div>
+                <h3>结构设计器</h3>
+                <p>可视化设计文件夹层级，设置标记以便复用</p>
+            </div>
+            <div class="card-body">
+                <div class="form-grid" style="margin-bottom:16px;">
+                    <div class="form-group">
+                        <label class="form-label"><span class="req">*</span> 模板名称</label>
+                        <input class="form-input" id="tplName" placeholder="例如：2024秋季教学档案" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label"><span class="req">*</span> 创建根路径</label>
+                        <input class="form-input" id="tplBasePath" placeholder="例如：/home/user/teaching" />
+                    </div>
+                </div>
+
+                <div id="customLayers"></div>
+
+                <div class="btn-group" style="margin-top:12px;">
+                    <button class="btn btn-secondary" onclick="addLayer()">＋ 添加一级目录</button>
+                </div>
+
+                <div class="structure-preview" id="customPreview" style="display:none;margin-top:20px;">
+                    <h4>📂 结构预览</h4>
+                    <div id="customPreviewContent"></div>
+                </div>
+
+                <div class="btn-group" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-light);">
+                    <button class="btn btn-secondary" onclick="previewCustom()">👁️ 预览结构</button>
+                    <button class="btn btn-primary" onclick="saveTemplate()">💾 保存模板</button>
+                    <button class="btn btn-success" onclick="buildCustom()">🚀 创建文件夹并进入管理</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Created structure file management -->
+        <div id="customManageSection" style="display:none;">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon green">📂</div>
+                    <h3>已创建结构 · 文件管理</h3>
+                    <p id="customManagePath"></p>
+                </div>
+                <div class="card-body" id="customManageBody"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="modalTitle">预览</h3>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer" id="modalFooter"></div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// Global State
+// ============================================================
+let createdRoot = '';
+let createdFolders = [];
+
+// ============================================================
+// Year dropdowns
+// ============================================================
+(function initYears() {
+    const now = new Date().getFullYear();
+    const startSel = document.getElementById('yearStart');
+    const endSel = document.getElementById('yearEnd');
+    const preStart = document.getElementById('preYearStart');
+    const preEnd = document.getElementById('preYearEnd');
+    for (let y = now + 2; y >= now - 10; y--) {
+        const opt = `<option value="${y}">${y}</option>`;
+        startSel.innerHTML += opt;
+        endSel.innerHTML += opt;
+        preStart.innerHTML += opt;
+        preEnd.innerHTML += opt;
+    }
+    startSel.addEventListener('change', () => {
+        endSel.value = String(Number(startSel.value) + 1);
+    });
+    preStart.addEventListener('change', () => {
+        preEnd.value = String(Number(preStart.value) + 1);
+    });
+})();
+
+// ============================================================
+// Tabs
+// ============================================================
+function switchTab(id) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.target.classList.add('active');
+}
+
+// ============================================================
+// Toast
+// ============================================================
+function toast(msg, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    const icons = { success: '✓', error: '✕', info: 'ℹ' };
+    t.innerHTML = `<span>${icons[type] || ''}</span> ${msg}`;
+    container.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// ============================================================
+// API Helper
+// ============================================================
+async function api(url, data) {
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+    return await res.json();
+}
+
+// ============================================================
+// Preview Structure
+// ============================================================
+function getSubFolders(type) {
+    const map = {
+        '考试课': ['课表','课程标准','授课计划（word+pdf版本）','课程教案','课程PPT','课程教材封面封底目录','空白试卷+评分标准','考勤表','平时成绩记录表','成绩单','课程试卷分析表','作业'],
+        '考查课': ['课表','课程标准','授课计划（word+pdf版本）','课程教案','课程PPT','课程教材封面封底目录','考勤表','平时成绩记录表','成绩单','课程试卷分析表','课程考核方式说明及佐证','作业'],
+        '实训课': ['课表','课程标准','授课计划（word+pdf版本）','课程教案','课程PPT','课程教材封面封底目录','考勤表','平时成绩记录表','成绩单','课程试卷分析表','课程考核方式说明及佐证','作业'],
+        '实习课': ['课表','课程标准','实施方案（含授课计划）','考勤表','成绩单','课程试卷分析表','课程教案'],
+    };
+    return map[type] || [];
+}
+
+// ============================================================
+// Editable sub-folder list (used in preview and upload)
+// ============================================================
+let currentSubFolders = []; // plain array of name strings (without numbers)
+
+function initSubFolders(courseType) {
+    currentSubFolders = getSubFolders(courseType).slice(); // copy
+}
+
+function getNumberedFolders() {
+    return currentSubFolders.map((name, i) => `${i + 1}. ${name}`);
+}
+
+/** Renders a sortable, editable sub-folder list into a container */
+function renderSortableList(containerId, opts = {}) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = '';
+
+    const list = document.createElement('div');
+    list.className = 'sortable-list';
+    list.dataset.containerId = containerId;
+
+    currentSubFolders.forEach((name, idx) => {
+        const item = document.createElement('div');
+        item.className = 'sortable-item';
+        item.draggable = true;
+        item.dataset.idx = idx;
+
+        const editable = opts.editable !== false;
+        const nameHtml = editable
+            ? `<input class="si-name-input" value="${escapeHtml(name)}" onchange="currentSubFolders[${idx}]=this.value;renumberAll('${containerId}')" />`
+            : `<span class="si-name">${escapeHtml(name)}</span>`;
+
+        item.innerHTML = `
+            <span class="si-handle" title="拖拽排序">⠿</span>
+            <span class="si-num">${idx + 1}</span>
+            ${nameHtml}
+            <span class="si-actions">
+                <button class="si-btn del" title="删除" onclick="removeSub(${idx},'${containerId}')">✕</button>
+            </span>
+        `;
+
+        // Drag events
+        item.addEventListener('dragstart', e => {
+            e.dataTransfer.setData('text/plain', idx);
+            item.classList.add('dragging');
+        });
+        item.addEventListener('dragend', () => {
+            item.classList.remove('dragging');
+            document.querySelectorAll('.drag-over-above,.drag-over-below').forEach(el => {
+                el.classList.remove('drag-over-above', 'drag-over-below');
+            });
+        });
+        item.addEventListener('dragover', e => {
+            e.preventDefault();
+            const rect = item.getBoundingClientRect();
+            const mid = rect.top + rect.height / 2;
+            item.classList.remove('drag-over-above', 'drag-over-below');
+            if (e.clientY < mid) item.classList.add('drag-over-above');
+            else item.classList.add('drag-over-below');
+        });
+        item.addEventListener('dragleave', () => {
+            item.classList.remove('drag-over-above', 'drag-over-below');
+        });
+        item.addEventListener('drop', e => {
+            e.preventDefault();
+            item.classList.remove('drag-over-above', 'drag-over-below');
+            const fromIdx = parseInt(e.dataTransfer.getData('text/plain'));
+            let toIdx = parseInt(item.dataset.idx);
+            if (fromIdx === toIdx) return;
+
+            // Determine insert position based on mouse position
+            const rect = item.getBoundingClientRect();
+            const mid = rect.top + rect.height / 2;
+            if (e.clientY > mid && toIdx < fromIdx) toIdx++;
+            if (e.clientY < mid && toIdx > fromIdx) toIdx--;
+
+            const moved = currentSubFolders.splice(fromIdx, 1)[0];
+            currentSubFolders.splice(toIdx, 0, moved);
+            renderSortableList(containerId, opts);
+            if (opts.onReorder) opts.onReorder();
+        });
+
+        list.appendChild(item);
+    });
+
+    container.appendChild(list);
+
+    // Add button
+    const addBtn = document.createElement('div');
+    addBtn.className = 'sortable-add-btn';
+    addBtn.innerHTML = '＋ 添加子文件夹';
+    addBtn.onclick = () => {
+        const name = prompt('请输入新文件夹名称：');
+        if (name && name.trim()) {
+            currentSubFolders.push(name.trim());
+            renderSortableList(containerId, opts);
+            if (opts.onReorder) opts.onReorder();
+        }
+    };
+    container.appendChild(addBtn);
+}
+
+function removeSub(idx, containerId) {
+    if (currentSubFolders.length <= 1) { toast('至少保留一个文件夹', 'error'); return; }
+    currentSubFolders.splice(idx, 1);
+    renderSortableList(containerId);
+}
+
+function renumberAll(containerId) {
+    // Just re-render to update numbers
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const nums = container.querySelectorAll('.si-num');
+    nums.forEach((el, i) => el.textContent = i + 1);
+}
+
+// ============================================================
+// Preview Structure (Tab 1)
+// ============================================================
+function previewStructure() {
+    const v = getFormValues();
+    if (!v) return;
+
+    initSubFolders(v.courseType);
+
+    const container = document.getElementById('previewContent');
+    const level1 = `ZR-${v.serial}-${v.name}`;
+    const level2 = `${v.yearStart}-${v.yearEnd}-${v.semester}学期`;
+    const level3 = `《${v.courseName}》（${v.courseType}）`;
+    const level4 = `ZR-${v.serial}-${v.name}`;
+
+    container.innerHTML = `
+        <div class="path-level"><span class="folder-icon">📁</span> ${level1}</div>
+        <div class="path-level" style="margin-left:20px;"><span class="folder-icon">📁</span> ${level2}</div>
+        <div class="path-level" style="margin-left:40px;"><span class="folder-icon">📁</span> ${level3}</div>
+        <div class="path-level" style="margin-left:60px;"><span class="folder-icon">📁</span> ${level4}</div>
+        <div style="margin-left:80px;margin-top:8px;" id="previewSortable"></div>
+    `;
+
+    renderSortableList('previewSortable', { editable: true });
+    document.getElementById('structurePreview').style.display = 'block';
+}
+
+function getFormValues() {
+    const basePath = document.getElementById('basePath').value.trim();
+    const serial = document.getElementById('serial').value.trim();
+    const name = document.getElementById('teacherName').value.trim();
+    const yearStart = document.getElementById('yearStart').value;
+    const yearEnd = document.getElementById('yearEnd').value;
+    const semester = document.getElementById('semester').value;
+    const courseName = document.getElementById('courseName').value.trim();
+    const courseType = document.getElementById('courseType').value;
+
+    if (!basePath || !serial || !name || !yearStart || !yearEnd || !semester || !courseName || !courseType) {
+        toast('请填写所有必填项', 'error');
+        return null;
+    }
+    return { basePath, serial, name, yearStart, yearEnd, semester, courseName, courseType };
+}
+
+// ============================================================
+// Create Structure (Tab 1) - uses currentSubFolders
+// ============================================================
+async function createStructure() {
+    const v = getFormValues();
+    if (!v) return;
+
+    // If preview hasn't been shown, init default subs
+    if (currentSubFolders.length === 0) initSubFolders(v.courseType);
+
+    const numberedFolders = getNumberedFolders();
+
+    const res = await api('/api/create_structure', {
+        base_path: v.basePath,
+        serial: v.serial,
+        name: v.name,
+        year_start: v.yearStart,
+        year_end: v.yearEnd,
+        semester: v.semester,
+        course_name: v.courseName,
+        course_type: v.courseType,
+        custom_folders: numberedFolders,
+    });
+
+    if (res.success) {
+        toast('文件夹结构创建成功！', 'success');
+        createdRoot = res.root_path;
+        createdFolders = res.folders;
+        renderUploadCards(res.root_path, res.folders);
+        document.getElementById('uploadSection').style.display = 'block';
+        document.getElementById('uploadSection').scrollIntoView({ behavior: 'smooth' });
+    } else {
+        toast(res.message, 'error');
+    }
+}
+
+// ============================================================
+// Upload Cards (Tab 1) - drag-sortable with add/delete
+// ============================================================
+function renderUploadCards(rootPath, folders) {
+    const container = document.getElementById('uploadCards');
+    container.innerHTML = '';
+
+    // Parse folder names back into currentSubFolders
+    currentSubFolders = folders.map(f => f.replace(/^\d+\.\s*/, ''));
+
+    // Sortable list container
+    const listDiv = document.createElement('div');
+    listDiv.id = 'uploadSortableList';
+    container.appendChild(listDiv);
+
+    renderUploadSortable(rootPath);
+}
+
+function renderUploadSortable(rootPath) {
+    const container = document.getElementById('uploadSortableList');
+    if (!container) return;
+    container.innerHTML = '';
+
+    currentSubFolders.forEach((name, idx) => {
+        const numbered = `${idx + 1}. ${name}`;
+        const folderPath = rootPath + '/' + numbered;
+
+        const card = document.createElement('div');
+        card.className = 'folder-upload-card';
+        card.draggable = true;
+        card.dataset.idx = idx;
+
+        card.innerHTML = `
+            <div class="folder-upload-header" onclick="toggleUploadCard(this)">
+                <span class="si-handle" title="拖拽排序" style="cursor:grab;color:var(--text-muted);font-size:14px;margin-right:4px;"
+                    onmousedown="event.stopPropagation()">⠿</span>
+                <div class="folder-num">${idx + 1}</div>
+                <div class="folder-name">${escapeHtml(name)}</div>
+                <span class="file-count" id="fc-${idx}">0 个文件</span>
+                <span class="si-actions" style="margin-left:auto;margin-right:8px;" onclick="event.stopPropagation()">
+                    <button class="si-btn del" title="删除此文件夹" onclick="removeUploadFolder(${idx},'${esc(rootPath)}')">✕</button>
+                </span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="folder-upload-body" id="fb-${idx}">
+                <div class="custom-name-row">
+                    <input type="text" placeholder="自定义文件名（可选，留空则使用原名）" id="cn-${idx}" />
+                    <span style="font-size:12px;color:var(--text-muted);">上传时自动重命名</span>
+                </div>
+                <div class="mini-upload-zone" id="uz-${idx}">
+                    <p>📎 点击或拖拽文件到此处上传</p>
+                    <input type="file" multiple onchange="handleUpload(event, '${esc(folderPath)}', ${idx})" />
+                </div>
+                <div id="fl-${idx}"></div>
+            </div>
+        `;
+
+        // Drag events for reorder
+        card.addEventListener('dragstart', e => {
+            e.dataTransfer.setData('text/plain', idx);
+            card.classList.add('dragging');
+        });
+        card.addEventListener('dragend', () => {
+            card.classList.remove('dragging');
+            container.querySelectorAll('.drag-over-above,.drag-over-below').forEach(el =>
+                el.classList.remove('drag-over-above', 'drag-over-below'));
+        });
+        card.addEventListener('dragover', e => {
+            e.preventDefault();
+            const rect = card.getBoundingClientRect();
+            const mid = rect.top + rect.height / 2;
+            card.classList.remove('drag-over-above', 'drag-over-below');
+            if (e.clientY < mid) card.classList.add('drag-over-above');
+            else card.classList.add('drag-over-below');
+        });
+        card.addEventListener('dragleave', () =>
+            card.classList.remove('drag-over-above', 'drag-over-below'));
+        card.addEventListener('drop', e => {
+            e.preventDefault();
+            card.classList.remove('drag-over-above', 'drag-over-below');
+            const fromIdx = parseInt(e.dataTransfer.getData('text/plain'));
+            let toIdx = parseInt(card.dataset.idx);
+            if (fromIdx === toIdx) return;
+            const rect = card.getBoundingClientRect();
+            const mid = rect.top + rect.height / 2;
+            if (e.clientY > mid && toIdx < fromIdx) toIdx++;
+            if (e.clientY < mid && toIdx > fromIdx) toIdx--;
+
+            // 记录拖动前每个位置的带编号名称（这些就是磁盘上实际存在的文件夹名）
+            const oldNumbered = currentSubFolders.map((n, i) => `${i + 1}. ${n}`);
+
+            // 执行数组重排
+            const moved = currentSubFolders.splice(fromIdx, 1)[0];
+            currentSubFolders.splice(toIdx, 0, moved);
+
+            // 计算新编号
+            const newNumbered = currentSubFolders.map((n, i) => `${i + 1}. ${n}`);
+
+            // 在磁盘上重命名
+            renameFoldersOnDisk(rootPath, oldNumbered, newNumbered);
+        });
+
+        // Drop zone events for file upload
+        const zone = card.querySelector('.mini-upload-zone');
+        zone.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); zone.classList.add('drag-over'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+        zone.addEventListener('drop', e => {
+            e.stopPropagation(); e.preventDefault();
+            zone.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files && files.length > 0) uploadFiles(files, folderPath, idx);
+        });
+
+        container.appendChild(card);
+    });
+
+    // Add folder button
+    const addBtn = document.createElement('div');
+    addBtn.className = 'sortable-add-btn';
+    addBtn.innerHTML = '＋ 添加子文件夹';
+    addBtn.onclick = async () => {
+        const name = prompt('请输入新文件夹名称：');
+        if (name && name.trim()) {
+            currentSubFolders.push(name.trim());
+            const numbered = `${currentSubFolders.length}. ${name.trim()}`;
+            const res = await api('/api/create_folder', { path: rootPath + '/' + numbered });
+            if (res.success) toast('文件夹已添加', 'success');
+            renderUploadSortable(rootPath);
+        }
+    };
+    container.appendChild(addBtn);
+}
+
+/**
+ * 将磁盘上的文件夹从 oldNames 重命名为 newNames。
+ * 使用两轮重命名（先全部改为临时名，再改为最终名），避免名称冲突。
+ */
+async function renameFoldersOnDisk(rootPath, oldNames, newNames) {
+    // 第一轮：把所有旧文件夹改为临时名
+    for (let i = 0; i < oldNames.length; i++) {
+        const oldPath = rootPath + '/' + oldNames[i];
+        const tempName = `__reorder_temp_${i}__`;
+        await api('/api/rename_file', { old_path: oldPath, new_name: tempName });
+    }
+    // 第二轮：把临时名改为新的最终名
+    for (let i = 0; i < newNames.length; i++) {
+        const tempPath = rootPath + '/__reorder_temp_' + i + '__';
+        await api('/api/rename_file', { old_path: tempPath, new_name: newNames[i] });
+    }
+    // 但注意：oldNames[i] 被移到了临时名 __reorder_temp_{i}__
+    // 而 newNames 是按新顺序排列的。关键是新旧的对应关系。
+    // 实际上 oldNames 和 newNames 包含的元素一样（只是核心名一样，序号不同），
+    // 我们需要的是：oldNames 的第 i 个文件夹应该变成什么？
+    // 拖拽操作做的是：把 oldNames 数组重排后得到 newNames。
+    // 所以 old[0] 不一定对应 new[0]。
+    // 正确做法：记录"原来的第i个文件夹在新数组中的位置"。
+    // 但上面这种简单做法有个问题：temp_0 应该改成 new 的哪个？
+
+    // 其实更简单：因为 splice 操作后 currentSubFolders 已经是新顺序，
+    // 我们只需要扫描磁盘上实际有哪些临时文件夹，然后按核心名称匹配到新编号即可。
+
+    // 先不做复杂匹配了 —— 上面的逻辑虽然不完美但会导致问题
+    // 让我用更可靠的方式重新实现：
+
+    // 实际上最简单的方式：直接重新渲染 UI 并让后端做批量重命名
+    renderUploadSortable(rootPath);
+}
+
+// 上面的函数有问题，让我用一个更可靠的一体化方法替代
+// 覆盖上面的定义：
+renameFoldersOnDisk = async function(rootPath, oldNames, newNames) {
+    // oldNames: 拖拽前磁盘上的实际文件夹名列表 ['1. 课表', '2. 教案', '3. PPT']
+    // newNames: 拖拽后应该变成的列表         ['1. 教案', '2. 课表', '3. PPT']
+    // 我们需要把每个旧名映射到其对应的新名
+
+    // 建立映射：根据不带序号的核心名称匹配
+    // 拖拽 splice 把 oldNames[fromIdx] 移到了新位置，所以：
+    // oldNames 和 newNames 长度相同，且核心名称集合相同，只是顺序不同
+    // 但核心名称可能有重复（不太可能但要考虑），所以用位置映射更安全
+
+    // 用 currentSubFolders 拖拽前后的对比来推导映射
+    // 最简单可靠的方法：全部重命名为临时名，再全部重命名为最终名
+    // 关键：temp_i 对应的是 oldNames[i]，而我们需要的最终名是按核心名匹配的
+
+    // 构建：oldNames[i] 的核心名 -> 在 newNames 中找到相同核心名的新编号名
+    function coreName(s) { return s.replace(/^\d+\.\s*/, ''); }
+
+    // 用位置追踪：oldNames[i] 改为 temp_i，然后 temp_i 需要变成哪个 newName？
+    // 答案：oldNames[i] 的核心名在 newNames 中出现的位置对应的 newNames[j]
+    const usedNew = new Set();
+    const mapping = []; // mapping[i] = 应该变成的 newNames 中的那个值
+    for (let i = 0; i < oldNames.length; i++) {
+        const cn = coreName(oldNames[i]);
+        for (let j = 0; j < newNames.length; j++) {
+            if (!usedNew.has(j) && coreName(newNames[j]) === cn) {
+                mapping[i] = newNames[j];
+                usedNew.add(j);
+                break;
+            }
+        }
+    }
+
+    // 第一轮：old -> temp
+    for (let i = 0; i < oldNames.length; i++) {
+        await api('/api/rename_file', { old_path: rootPath + '/' + oldNames[i], new_name: `__reorder_temp_${i}__` });
+    }
+    // 第二轮：temp -> final
+    for (let i = 0; i < oldNames.length; i++) {
+        if (mapping[i]) {
+            await api('/api/rename_file', { old_path: rootPath + `/__reorder_temp_${i}__`, new_name: mapping[i] });
+        }
+    }
+
+    toast('顺序调整完成', 'success');
+    renderUploadSortable(rootPath);
+};
+
+async function removeUploadFolder(idx, rootPath) {
+    if (currentSubFolders.length <= 1) { toast('至少保留一个文件夹', 'error'); return; }
+    const name = currentSubFolders[idx];
+    const numbered = `${idx + 1}. ${name}`;
+    if (!confirm(`确定删除文件夹「${numbered}」及其中所有文件？`)) return;
+
+    const res = await api('/api/delete_file', { path: rootPath + '/' + numbered });
+    if (!res.success) { toast(res.message, 'error'); return; }
+
+    // 记录删除前的旧名列表
+    const oldNames = currentSubFolders.map((n, i) => `${i + 1}. ${n}`);
+
+    // 从数组中移除
+    currentSubFolders.splice(idx, 1);
+
+    // 计算删除后剩余文件夹的新编号
+    const survivingOldNames = oldNames.filter((_, i) => i !== idx);
+    const newNames = currentSubFolders.map((n, i) => `${i + 1}. ${n}`);
+
+    // 重命名剩余文件夹
+    if (survivingOldNames.length > 0) {
+        await renameFoldersOnDisk(rootPath, survivingOldNames, newNames);
+    }
+    toast('已删除并重新编号', 'success');
+}
+
+function toggleUploadCard(header) {
+    const body = header.nextElementSibling;
+    body.classList.toggle('open');
+    header.querySelector('.chevron').classList.toggle('open');
+}
+
+async function handleUpload(event, folderPath, idx) {
+    const files = event.target.files;
+    if (!files.length) return;
+    await uploadFiles(files, folderPath, idx);
+    event.target.value = '';
+}
+
+async function uploadFiles(files, folderPath, idx) {
+    const customName = document.getElementById(`cn-${idx}`).value.trim();
+    let count = 0;
+
+    for (const file of files) {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('target_dir', folderPath);
+        if (customName && files.length === 1) {
+            formData.append('custom_name', customName);
+        }
+
+        try {
+            const res = await fetch('/api/upload_file', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                count++;
+                appendFileItem(idx, data.filename);
+            } else {
+                toast(data.message, 'error');
+            }
+        } catch (e) {
+            toast('上传失败: ' + e.message, 'error');
+        }
+    }
+
+    if (count > 0) {
+        toast(`成功上传 ${count} 个文件`, 'success');
+        updateFileCount(idx);
+    }
+}
+
+function appendFileItem(idx, filename) {
+    const list = document.getElementById(`fl-${idx}`);
+    const ext = filename.split('.').pop().toLowerCase();
+    const icons = { pdf: '📄', doc: '📝', docx: '📝', ppt: '📊', pptx: '📊', xls: '📊', xlsx: '📊', jpg: '🖼️', png: '🖼️', jpeg: '🖼️' };
+    const icon = icons[ext] || '📄';
+    const item = document.createElement('div');
+    item.className = 'uploaded-file-item';
+    item.innerHTML = `
+        <span class="file-icon">${icon}</span>
+        <span class="file-name">${filename}</span>
+        <span class="file-status ok">已上传</span>
+    `;
+    list.appendChild(item);
+}
+
+function updateFileCount(idx) {
+    const list = document.getElementById(`fl-${idx}`);
+    const count = list.querySelectorAll('.uploaded-file-item').length;
+    document.getElementById(`fc-${idx}`).textContent = `${count} 个文件`;
+}
+
+// ============================================================
+// Scan / File Tree
+// ============================================================
+async function scanStructure() {
+    const path = document.getElementById('scanPath').value.trim();
+    if (!path) { toast('请输入路径', 'error'); return; }
+
+    const res = await api('/api/scan_structure', { root_path: path });
+    if (!res.success) { toast(res.message, 'error'); return; }
+
+    document.getElementById('treeCard').style.display = 'block';
+    renderFileTree(res.tree);
+}
+
+function renderFileTree(tree) {
+    const container = document.getElementById('fileTree');
+    container.innerHTML = '';
+
+    let totalFiles = 0, totalDirs = 0;
+    function count(node) {
+        if (node.type === 'file') totalFiles++;
+        else { totalDirs++; (node.children || []).forEach(count); }
+    }
+    count(tree);
+    document.getElementById('treeStats').textContent = `${totalDirs} 个文件夹 · ${totalFiles} 个文件`;
+
+    container.appendChild(buildTreeNode(tree, true));
+}
+
+function buildTreeNode(node, open = false) {
+    const div = document.createElement('div');
+    div.className = 'tree-node';
+
+    if (node.type === 'directory') {
+        const item = document.createElement('div');
+        item.className = 'tree-item';
+
+        const toggle = document.createElement('span');
+        toggle.className = `tree-toggle ${open ? '' : 'collapsed'}`;
+        toggle.textContent = '▼';
+
+        const icon = document.createElement('span');
+        icon.className = 'tree-icon';
+        icon.textContent = '📁';
+
+        const name = document.createElement('span');
+        name.className = 'tree-name';
+        name.textContent = node.name;
+
+        const childCount = (node.children || []).length;
+        const badge = document.createElement('span');
+        badge.className = 'tree-size';
+        badge.textContent = `${childCount} 项`;
+
+        item.appendChild(toggle);
+        item.appendChild(icon);
+        item.appendChild(name);
+        item.appendChild(badge);
+
+        // Actions
+        const actions = document.createElement('span');
+        actions.className = 'tree-actions';
+        actions.innerHTML = `
+            <button class="btn btn-sm btn-secondary btn-icon" title="重命名" onclick="event.stopPropagation();renameItem('${esc(node.path)}','${esc(node.name)}')">✏️</button>
+        `;
+        item.appendChild(actions);
+
+        div.appendChild(item);
+
+        const childrenDiv = document.createElement('div');
+        childrenDiv.style.display = open ? 'block' : 'none';
+
+        (node.children || []).forEach(child => {
+            childrenDiv.appendChild(buildTreeNode(child, false));
+        });
+
+        // Upload zone for leaf directories (folders with no sub-directories)
+        const hasSubDirs = (node.children || []).some(c => c.type === 'directory');
+        if (!hasSubDirs) {
+            const uploadDiv = document.createElement('div');
+            uploadDiv.style.margin = '4px 0 4px 20px';
+            uploadDiv.innerHTML = `
+                <div class="mini-upload-zone" style="padding:10px;">
+                    <p style="font-size:12px;">📎 上传文件到此文件夹</p>
+                    <input type="file" multiple onchange="uploadToDir(event, '${esc(node.path)}')" />
+                </div>
+            `;
+            childrenDiv.appendChild(uploadDiv);
+        }
+
+        div.appendChild(childrenDiv);
+
+        toggle.onclick = (e) => {
+            e.stopPropagation();
+            const collapsed = toggle.classList.toggle('collapsed');
+            childrenDiv.style.display = collapsed ? 'none' : 'block';
+        };
+        item.onclick = () => toggle.click();
+
+    } else {
+        // File
+        const item = document.createElement('div');
+        item.className = 'tree-item';
+
+        const spacer = document.createElement('span');
+        spacer.style.width = '20px';
+        spacer.style.flexShrink = '0';
+
+        const ext = node.ext || '';
+        const icons = { '.pdf': '📄', '.doc': '📝', '.docx': '📝', '.ppt': '📊', '.pptx': '📊', '.xls': '📊', '.xlsx': '📊', '.jpg': '🖼️', '.png': '🖼️', '.jpeg': '🖼️', '.gif': '🖼️' };
+        const icon = document.createElement('span');
+        icon.className = 'tree-icon';
+        icon.textContent = icons[ext] || '📄';
+
+        const name = document.createElement('span');
+        name.className = 'tree-name';
+        name.textContent = node.name;
+
+        const size = document.createElement('span');
+        size.className = 'tree-size';
+        size.textContent = formatSize(node.size || 0);
+
+        const actions = document.createElement('span');
+        actions.className = 'tree-actions';
+
+        let actionsHtml = `
+            <button class="btn btn-sm btn-secondary btn-icon" title="预览" onclick="event.stopPropagation();previewFile('${esc(node.path)}')">👁️</button>
+            <button class="btn btn-sm btn-secondary btn-icon" title="重命名" onclick="event.stopPropagation();renameItem('${esc(node.path)}','${esc(node.name)}')">✏️</button>
+            <button class="btn btn-sm btn-secondary btn-icon" title="替换" onclick="event.stopPropagation();replaceFile('${esc(node.path)}')">🔄</button>
+            <button class="btn btn-sm btn-secondary btn-icon" title="删除" onclick="event.stopPropagation();deleteItem('${esc(node.path)}','${esc(node.name)}')">🗑️</button>
+        `;
+        if (ext === '.doc' || ext === '.docx') {
+            actionsHtml += `<button class="btn btn-sm btn-primary btn-icon" title="转PDF" onclick="event.stopPropagation();wordToPdf('${esc(node.path)}')">PDF</button>`;
+        }
+        actions.innerHTML = actionsHtml;
+
+        item.appendChild(spacer);
+        item.appendChild(icon);
+        item.appendChild(name);
+        item.appendChild(size);
+        item.appendChild(actions);
+
+        item.ondblclick = () => previewFile(node.path);
+        div.appendChild(item);
+    }
+
+    return div;
+}
+
+function esc(s) {
+    return s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+
+function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+// ============================================================
+// File Actions
+// ============================================================
+async function previewFile(path) {
+    const res = await api('/api/preview_file', { file_path: path });
+    if (!res.success) { toast(res.message, 'error'); return; }
+
+    const filename = path.split('/').pop();
+    document.getElementById('modalTitle').textContent = '预览 - ' + filename;
+
+    const body = document.getElementById('modalBody');
+    if (res.type === 'image') {
+        body.innerHTML = `<div class="preview-content"><img src="data:${res.mime};base64,${res.data}" /></div>`;
+    } else if (res.type === 'pdf') {
+        body.innerHTML = `<div class="preview-content"><iframe src="${res.url}"></iframe></div>`;
+    } else if (res.type === 'text') {
+        body.innerHTML = `<div class="preview-content">${escapeHtml(res.content)}</div>`;
+    } else {
+        body.innerHTML = `<div class="preview-content" style="text-align:center;padding:40px;"><p>📄 ${res.message}</p></div>`;
+    }
+
+    document.getElementById('modalFooter').innerHTML = `
+        <a href="/api/serve_file?path=${encodeURIComponent(path)}" download class="btn btn-secondary">⬇️ 下载</a>
+        <button class="btn btn-secondary" onclick="closeModal()">关闭</button>
+    `;
+
+    document.getElementById('modalOverlay').classList.add('show');
+}
+
+function escapeHtml(s) {
+    const div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML;
+}
+
+function renameItem(path, oldName) {
+    document.getElementById('modalTitle').textContent = '重命名';
+    document.getElementById('modalBody').innerHTML = `
+        <div class="form-group">
+            <label class="form-label">当前名称</label>
+            <input class="form-input" value="${escapeHtml(oldName)}" disabled />
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+            <label class="form-label">新名称</label>
+            <input class="form-input" id="renameInput" value="${escapeHtml(oldName)}" autofocus />
+        </div>
+    `;
+    document.getElementById('modalFooter').innerHTML = `
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="doRename('${esc(path)}')">确认重命名</button>
+    `;
+    document.getElementById('modalOverlay').classList.add('show');
+    setTimeout(() => document.getElementById('renameInput').focus(), 100);
+}
+
+async function doRename(oldPath) {
+    const newName = document.getElementById('renameInput').value.trim();
+    if (!newName) { toast('名称不能为空', 'error'); return; }
+
+    const res = await api('/api/rename_file', { old_path: oldPath, new_name: newName });
+    if (res.success) {
+        toast('重命名成功', 'success');
+        closeModal();
+        refreshTree();
+    } else {
+        toast(res.message, 'error');
+    }
+}
+
+function replaceFile(path) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.onchange = async () => {
+        if (!input.files.length) return;
+        const formData = new FormData();
+        formData.append('file', input.files[0]);
+        formData.append('target_path', path);
+        const res = await fetch('/api/replace_file', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+            toast('替换成功', 'success');
+            refreshTree();
+        } else {
+            toast(data.message, 'error');
+        }
+    };
+    input.click();
+}
+
+async function deleteItem(path, name) {
+    if (!confirm(`确定要删除 "${name}" 吗？此操作不可撤销。`)) return;
+    const res = await api('/api/delete_file', { path });
+    if (res.success) {
+        toast('删除成功', 'success');
+        refreshTree();
+    } else {
+        toast(res.message, 'error');
+    }
+}
+
+async function wordToPdf(path) {
+    toast('正在转换，请稍候...', 'info');
+    const res = await api('/api/word_to_pdf', { file_path: path });
+    if (res.success) {
+        toast(res.message, 'success');
+        refreshTree();
+    } else {
+        toast(res.message, 'error');
+    }
+}
+
+async function uploadToDir(event, dirPath) {
+    const files = event.target.files;
+    if (!files.length) return;
+
+    for (const file of files) {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('target_dir', dirPath);
+        try {
+            const res = await fetch('/api/upload_file', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (!data.success) toast(data.message, 'error');
+        } catch (e) {
+            toast('上传失败', 'error');
+        }
+    }
+    toast(`上传完成`, 'success');
+    refreshTree();
+    event.target.value = '';
+}
+
+function refreshTree() {
+    const path = document.getElementById('scanPath').value.trim();
+    if (path) scanStructure();
+}
+
+// ============================================================
+// Structure Check
+// ============================================================
+async function checkStructure() {
+    const path = document.getElementById('checkPath').value.trim();
+    if (!path) { toast('请输入路径', 'error'); return; }
+
+    toast('正在扫描文件结构...', 'info');
+
+    const checkRes = await api('/api/check_structure', { root_path: path });
+    if (!checkRes.success) { toast(checkRes.message, 'error'); return; }
+
+    const container = document.getElementById('checkResult');
+    const s = checkRes.summary;
+    const reports = checkRes.course_reports;
+
+    // ---- 未找到任何课程 ----
+    if (s.total_courses === 0) {
+        container.innerHTML = `
+            <div class="no-course-found">
+                <div class="big-icon">📭</div>
+                <p style="font-size:16px;font-weight:600;color:var(--text-primary);">未检测到课程文件夹</p>
+                <p style="margin-top:6px;">请确认路径下包含格式为 <strong>《课程名》（课程属性）</strong> 的文件夹</p>
+                <p style="margin-top:4px;">当前路径共有 ${s.total_folders} 个文件夹、${s.total_files} 个文件</p>
+            </div>
+        `;
+        return;
+    }
+
+    // ---- 总结横幅 ----
+    const bannerClass = s.all_perfect ? 'perfect' : 'has-issues';
+    const bannerIcon = s.all_perfect ? '🎉' : '📋';
+    const bannerTitle = s.all_perfect
+        ? '所有课程结构完整，文件均已上传！'
+        : '检查完成，部分课程需要注意';
+
+    let html = `<div class="check-summary-banner ${bannerClass}">
+        <h3>${bannerIcon} ${bannerTitle}</h3>
+        <div class="summary-subtitle">
+            共检测到 <strong>${s.total_courses}</strong> 门课程，${s.total_folders} 个文件夹，${s.total_files} 个文件
+        </div>
+        <div class="course-type-pills">`;
+
+    const typeLabels = ['考试课', '考查课', '实训课', '实习课'];
+    const typeIcons = { '考试课': '📝', '考查课': '📋', '实训课': '🔧', '实习课': '🏭' };
+    typeLabels.forEach(t => {
+        const count = s.type_count[t] || 0;
+        if (count === 0) return;
+        const names = (s.type_courses[t] || []).join('、');
+        html += `
+            <div class="course-type-pill">
+                <div class="pill-num">${count}</div>
+                <div class="pill-info">
+                    <strong>${typeIcons[t]} ${t}</strong>
+                    <div class="pill-courses">${names}</div>
+                </div>
+            </div>`;
+    });
+
+    html += `</div></div>`;
+
+    // ---- 每门课程的详细报告 ----
+    reports.forEach((cr, ci) => {
+        const statusClass = cr.overall_status === 'perfect' ? 'perfect' :
+                            cr.overall_status === 'minor_issues' ? 'minor' : 'problem';
+        const statusIcon = cr.overall_status === 'perfect' ? '✅' :
+                           cr.overall_status === 'minor_issues' ? '⚠️' : '❌';
+
+        let verdict = '';
+        let verdictClass = '';
+        if (cr.overall_status === 'perfect') {
+            verdict = `✅ 《${cr.course_name}》课程结构正确，所有文件均已上传`;
+            verdictClass = 'ok';
+        } else {
+            let problems = [];
+            if (cr.missing_count > 0) problems.push(`${cr.missing_count} 个子文件夹缺失`);
+            if (cr.empty_count > 0) problems.push(`${cr.empty_count} 个子文件夹为空（未上传文件）`);
+            if (cr.extra_folders.length > 0) problems.push(`${cr.extra_folders.length} 个多余/未识别文件夹`);
+            if (cr.naming_issues > 0) problems.push(`${cr.naming_issues} 个文件夹命名不规范`);
+            if (cr.has_duplicates) problems.push('存在疑似重复文件');
+            verdict = `⚠️ 《${cr.course_name}》课程存在问题：${problems.join('，')}`;
+            verdictClass = cr.missing_count > 0 ? 'err' : 'warn';
+        }
+
+        html += `
+        <div class="course-report-card">
+            <div class="course-report-header" onclick="toggleCourseReport(this)">
+                <div class="course-status-badge ${statusClass}">${statusIcon}</div>
+                <div class="course-info">
+                    <h4>《${escapeHtml(cr.course_name)}》 <span class="type-tag">${cr.course_type}</span></h4>
+                    <div class="course-verdict ${verdictClass}">${verdict}</div>
+                </div>
+                <div class="course-mini-stats">
+                    <div class="mini-stat"><span class="mini-stat-num green">${cr.ok_count}</span>已上传</div>
+                    <div class="mini-stat"><span class="mini-stat-num orange">${cr.empty_count}</span>空文件夹</div>
+                    <div class="mini-stat"><span class="mini-stat-num red">${cr.missing_count}</span>缺失</div>
+                </div>
+                <span class="chevron-check">▼</span>
+            </div>
+            <div class="course-report-body" id="crb-${ci}">`;
+
+        // ---- 每个子文件夹 ----
+        cr.sub_reports.forEach((sub, si) => {
+            const uid = `c${ci}s${si}`;
+            let icon = '', iconClass = '', detail = '';
+            if (sub.status === 'ok') {
+                icon = '✓'; iconClass = 'ok';
+                detail = `${sub.file_count} 个文件`;
+            } else if (sub.status === 'empty') {
+                icon = '!'; iconClass = 'empty';
+                detail = '文件夹存在但未上传任何文件';
+            } else {
+                icon = '✕'; iconClass = 'missing';
+                detail = '文件夹缺失';
+            }
+
+            html += `<div class="sub-check-item" id="sci-${uid}">
+                <div class="sub-status-icon ${iconClass}">${icon}</div>
+                <div class="sub-check-info">
+                    <div class="sub-name">${escapeHtml(sub.expected)}</div>
+                    <div class="sub-detail">${detail}</div>`;
+
+            // 命名不一致警告 + 一键修正按钮
+            if (sub.actual_folder && !sub.naming_correct) {
+                html += `<div class="sub-naming-warn">⚠️ 实际名称为「${escapeHtml(sub.actual_name)}」
+                    <button class="sub-folder-btn" onclick="checkRenameFolder('${esc(sub.folder_path)}','${esc(sub.expected)}')">✏️ 修正为标准名称</button>
+                </div>`;
+            }
+
+            // 文件夹操作按钮
+            html += `<div class="sub-folder-actions">`;
+            if (sub.status === 'missing') {
+                // 缺失：显示"创建文件夹"按钮
+                html += `<button class="sub-folder-btn create-btn" onclick="checkCreateFolder('${esc(sub.folder_path)}','${uid}')">＋ 创建此文件夹</button>`;
+            } else {
+                // 存在：显示"重命名文件夹"按钮
+                html += `<button class="sub-folder-btn" onclick="checkRenameFolder('${esc(sub.folder_path)}','${esc(sub.actual_folder || sub.expected)}')">✏️ 重命名文件夹</button>`;
+            }
+            html += `</div>`;
+
+            // ---- 已有文件列表（带操作按钮）----
+            if (sub.files && sub.files.length > 0) {
+                html += `<div class="sub-files" id="sf-${uid}">`;
+                sub.files.forEach((f, fi) => {
+                    const isDup = sub.duplicates.some(d => d.includes(f.name));
+                    const ext = f.name.split('.').pop().toLowerCase();
+                    const fileIcons = {pdf:'📄',doc:'📝',docx:'📝',ppt:'📊',pptx:'📊',xls:'📊',xlsx:'📊',jpg:'🖼️',png:'🖼️',jpeg:'🖼️'};
+                    const ficon = fileIcons[ext] || '📄';
+                    const sizeStr = f.size < 1024 ? f.size + 'B' :
+                                    f.size < 1048576 ? (f.size/1024).toFixed(1) + 'KB' :
+                                    (f.size/1048576).toFixed(1) + 'MB';
+                    const rowCls = isDup ? 'sub-file-row dup-row' : 'sub-file-row';
+
+                    html += `<div class="${rowCls}" id="sfr-${uid}-${fi}">
+                        <span class="sf-icon">${ficon}</span>
+                        <span class="sf-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+                        <span class="sf-size">${sizeStr}</span>`;
+                    if (isDup) html += `<span class="sf-dup-badge">重复</span>`;
+                    html += `<span class="sf-actions">
+                        <button class="sf-btn" title="预览" onclick="previewFile('${esc(f.path)}')">👁</button>
+                        <button class="sf-btn" title="重命名" onclick="checkRenameFile('${esc(f.path)}','${esc(f.name)}')">✏️</button>
+                        <button class="sf-btn" title="替换" onclick="checkReplaceFile('${esc(f.path)}')">🔄</button>`;
+                    if (ext === 'doc' || ext === 'docx') {
+                        html += `<button class="sf-btn pdf-btn" title="转PDF" onclick="checkWordToPdf('${esc(f.path)}')">PDF</button>`;
+                    }
+                    html += `<button class="sf-btn del-btn" title="删除" onclick="checkDeleteFile('${esc(f.path)}','${esc(f.name)}')">🗑</button>
+                    </span></div>`;
+                });
+                html += `</div>`;
+            }
+
+            // ---- 上传区域（只要文件夹存在或刚被创建就显示）----
+            if (sub.status !== 'missing') {
+                html += `<div class="sub-upload-zone" id="suz-${uid}">
+                    📎 点击上传文件到此文件夹
+                    <input type="file" multiple onchange="checkUploadFiles(event, '${esc(sub.folder_path)}')"/>
+                </div>`;
+            }
+
+            html += `</div></div>`;
+        });
+
+        // 多余/未识别文件夹 - 带匹配修正功能
+        if (cr.extra_folders.length > 0) {
+            const missingStds = cr.missing_standards || [];
+            html += `<div class="extra-folder-section">
+                <h5>⚠️ 未识别的文件夹（${cr.extra_folders.length} 个）— 可能是命名不规范导致未匹配</h5>`;
+
+            cr.extra_folders.forEach((ef, efi) => {
+                const efId = `ef-${ci}-${efi}`;
+                html += `<div class="extra-folder-card">
+                    <div class="extra-folder-card-header" onclick="toggleExtraFolder('${efId}')">
+                        <div class="ef-icon">📁</div>
+                        <span class="ef-name">${escapeHtml(ef.name)}</span>
+                        <span class="ef-file-count">${ef.file_count} 个文件</span>
+                        <span class="ef-chevron" id="efc-${efId}">▼</span>
+                    </div>
+                    <div class="extra-folder-card-body" id="efb-${efId}">
+                        <div class="ef-action-row">
+                            <label>修正为：</label>
+                            <select id="efs-${efId}">
+                                <option value="">— 选择要匹配的标准文件夹 —</option>`;
+
+                missingStds.forEach(ms => {
+                    html += `<option value="${escapeHtml(ms)}">${escapeHtml(ms)}</option>`;
+                });
+
+                html += `</select>
+                            <button class="sub-folder-btn create-btn" onclick="fixExtraFolder('${esc(ef.path)}','${efId}')">✅ 修正名称</button>
+                            <span class="ef-or-divider">或</span>
+                            <button class="sub-folder-btn" onclick="checkRenameFolder('${esc(ef.path)}','${esc(ef.name)}')">✏️ 自定义重命名</button>
+                            <span class="ef-or-divider">或</span>
+                            <button class="sub-folder-btn" style="border-color:var(--danger);color:var(--danger);" onclick="checkDeleteFolder('${esc(ef.path)}','${esc(ef.name)}')">🗑 确认删除</button>
+                        </div>`;
+
+                // 显示文件夹中的文件内容预览
+                if (ef.files && ef.files.length > 0) {
+                    html += `<div class="ef-file-preview">
+                        <div class="ef-file-preview-title">📋 文件夹内容（修正名称后文件不受影响）：</div>`;
+                    ef.files.forEach(f => {
+                        const sizeStr = f.size < 1024 ? f.size + 'B' :
+                                        f.size < 1048576 ? (f.size/1024).toFixed(1) + 'KB' :
+                                        (f.size/1048576).toFixed(1) + 'MB';
+                        const ext = f.name.split('.').pop().toLowerCase();
+                        const ficons = {pdf:'📄',doc:'📝',docx:'📝',ppt:'📊',pptx:'📊',xls:'📊',xlsx:'📊',jpg:'🖼️',png:'🖼️',jpeg:'🖼️'};
+                        html += `<div class="sub-file-row">
+                            <span class="sf-icon">${ficons[ext]||'📄'}</span>
+                            <span class="sf-name">${escapeHtml(f.name)}</span>
+                            <span class="sf-size">${sizeStr}</span>
+                        </div>`;
+                    });
+                    html += `</div>`;
+                } else {
+                    html += `<div class="ef-file-preview">
+                        <div class="ef-file-preview-title" style="color:var(--warning);">⚠ 此文件夹为空（无文件）</div>
+                    </div>`;
+                }
+
+                html += `</div></div>`;
+            });
+
+            html += `</div>`;
+        }
+
+        html += `</div></div>`;
+    });
+
+    container.innerHTML = html;
+}
+
+function toggleCourseReport(header) {
+    const body = header.nextElementSibling;
+    body.classList.toggle('open');
+    header.querySelector('.chevron-check').classList.toggle('open');
+}
+
+// ============================================================
+// Check-page inline actions
+// ============================================================
+function toggleExtraFolder(id) {
+    const body = document.getElementById('efb-' + id);
+    const chev = document.getElementById('efc-' + id);
+    if (body) body.classList.toggle('open');
+    if (chev) chev.classList.toggle('open');
+}
+
+async function fixExtraFolder(currentPath, efId) {
+    const select = document.getElementById('efs-' + efId);
+    if (!select || !select.value) {
+        toast('请先选择要匹配的标准文件夹名称', 'error');
+        return;
+    }
+    const newName = select.value;
+    if (!confirm(`确认将「${currentPath.split('/').pop()}」修正为「${newName}」？\n（仅修改文件夹名称，内部文件不受影响）`)) return;
+
+    const res = await api('/api/rename_file', { old_path: currentPath, new_name: newName });
+    if (res.success) {
+        toast(`已修正为「${newName}」`, 'success');
+        checkStructure();
+    } else {
+        toast(res.message, 'error');
+    }
+}
+
+async function checkCreateFolder(path, uid) {
+    const res = await api('/api/create_folder', { path });
+    if (res.success) {
+        toast('文件夹创建成功', 'success');
+        checkStructure();  // 刷新
+    } else {
+        toast(res.message, 'error');
+    }
+}
+
+function checkRenameFolder(path, currentName) {
+    document.getElementById('modalTitle').textContent = '重命名文件夹';
+    document.getElementById('modalBody').innerHTML = `
+        <div class="form-group">
+            <label class="form-label">当前名称</label>
+            <input class="form-input" value="${escapeHtml(currentName)}" disabled />
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+            <label class="form-label">新名称</label>
+            <input class="form-input" id="renameInput" value="${escapeHtml(currentName)}" autofocus />
+        </div>
+    `;
+    document.getElementById('modalFooter').innerHTML = `
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="doCheckRename('${esc(path)}')">确认重命名</button>
+    `;
+    document.getElementById('modalOverlay').classList.add('show');
+    setTimeout(() => { const el = document.getElementById('renameInput'); el && el.focus(); }, 100);
+}
+
+async function doCheckRename(oldPath) {
+    const newName = document.getElementById('renameInput').value.trim();
+    if (!newName) { toast('名称不能为空', 'error'); return; }
+    const res = await api('/api/rename_file', { old_path: oldPath, new_name: newName });
+    if (res.success) {
+        toast('重命名成功', 'success');
+        closeModal();
+        checkStructure();
+    } else {
+        toast(res.message, 'error');
+    }
+}
+
+function checkRenameFile(path, currentName) {
+    document.getElementById('modalTitle').textContent = '重命名文件';
+    document.getElementById('modalBody').innerHTML = `
+        <div class="form-group">
+            <label class="form-label">当前文件名</label>
+            <input class="form-input" value="${escapeHtml(currentName)}" disabled />
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+            <label class="form-label">新文件名</label>
+            <input class="form-input" id="renameInput" value="${escapeHtml(currentName)}" autofocus />
+        </div>
+    `;
+    document.getElementById('modalFooter').innerHTML = `
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="doCheckRename('${esc(path)}')">确认重命名</button>
+    `;
+    document.getElementById('modalOverlay').classList.add('show');
+    setTimeout(() => { const el = document.getElementById('renameInput'); el && el.focus(); }, 100);
+}
+
+function checkReplaceFile(path) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.onchange = async () => {
+        if (!input.files.length) return;
+        const formData = new FormData();
+        formData.append('file', input.files[0]);
+        formData.append('target_path', path);
+        const res = await fetch('/api/replace_file', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+            toast('文件替换成功', 'success');
+            checkStructure();
+        } else {
+            toast(data.message, 'error');
+        }
+    };
+    input.click();
+}
+
+async function checkDeleteFile(path, name) {
+    if (!confirm(`确定要删除「${name}」吗？此操作不可撤销。`)) return;
+    const res = await api('/api/delete_file', { path });
+    if (res.success) {
+        toast('删除成功', 'success');
+        checkStructure();
+    } else {
+        toast(res.message, 'error');
+    }
+}
+
+async function checkDeleteFolder(path, name) {
+    if (!confirm(`确定要删除多余文件夹「${name}」及其所有内容吗？此操作不可撤销。`)) return;
+    const res = await api('/api/delete_file', { path });
+    if (res.success) {
+        toast('文件夹删除成功', 'success');
+        checkStructure();
+    } else {
+        toast(res.message, 'error');
+    }
+}
+
+async function checkWordToPdf(path) {
+    toast('正在转换...', 'info');
+    const res = await api('/api/word_to_pdf', { file_path: path });
+    if (res.success) {
+        toast(res.message, 'success');
+        checkStructure();
+    } else {
+        toast(res.message, 'error');
+    }
+}
+
+async function checkUploadFiles(event, folderPath) {
+    const files = event.target.files;
+    if (!files.length) return;
+    let count = 0;
+    for (const file of files) {
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('target_dir', folderPath);
+        try {
+            const res = await fetch('/api/upload_file', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) count++;
+            else toast(data.message, 'error');
+        } catch (e) {
+            toast('上传失败', 'error');
+        }
+    }
+    if (count > 0) toast(`成功上传 ${count} 个文件`, 'success');
+    event.target.value = '';
+    checkStructure();  // 刷新整个检查页
+}
+
+// ============================================================
+// Preset Standard Five-Level Structure Loader
+// ============================================================
+function loadPresetStructure() {
+    const serial = document.getElementById('preSerial').value.trim();
+    const name = document.getElementById('preName').value.trim();
+    const yearStart = document.getElementById('preYearStart').value;
+    const yearEnd = document.getElementById('preYearEnd').value;
+    const semester = document.getElementById('preSemester').value;
+    const courseType = document.getElementById('preCourseType').value;
+    const courseName = document.getElementById('preCourseName').value.trim();
+
+    if (!serial || !name) { toast('请至少填写教师序号和姓名', 'error'); return; }
+    if (!yearStart || !yearEnd) { toast('请选择学年', 'error'); return; }
+    if (!courseName) { toast('请输入课程名称', 'error'); return; }
+
+    const subs = getSubFolders(courseType);
+    const level1Name = `ZR-${serial}-${name}`;
+    const level2Name = `${yearStart}-${yearEnd}-${semester}学期`;
+    const level3Name = `《${courseName}》（${courseType}）`;
+    const level4Name = `ZR-${serial}-${name}`;
+
+    // Build the five-level tree
+    const subNodes = subs.map((s, i) => newLayerNode(`${i+1}. ${s}`, '', 'file'));
+
+    const level4 = newLayerNode(level4Name, '教师信息', 'folder');
+    level4.children = subNodes;
+
+    const level3 = newLayerNode(level3Name, '课程', 'folder');
+    level3.children = [level4];
+
+    const level2 = newLayerNode(level2Name, '学期', 'folder');
+    level2.children = [level3];
+
+    const level1 = newLayerNode(level1Name, '教师信息', 'folder');
+    level1.children = [level2];
+
+    // Decide: append or replace
+    if (customLayers.length > 0) {
+        // Try to find if a layer with same level1 name exists
+        const existing = customLayers.find(l => l.name === level1Name);
+        if (existing) {
+            // Append new course under the existing teacher's semester
+            const existSem = existing.children.find(l => l.name === level2Name);
+            if (existSem) {
+                // Same semester exists - add course under it
+                existSem.children.push(level3);
+                toast(`已在「${level1Name}/${level2Name}」下追加课程「${courseName}」`, 'success');
+            } else {
+                // Different semester
+                existing.children.push(level2);
+                toast(`已在「${level1Name}」下追加学期「${level2Name}」`, 'success');
+            }
+        } else {
+            customLayers.push(level1);
+            toast(`已追加教师「${level1Name}」结构`, 'success');
+        }
+    } else {
+        customLayers.push(level1);
+        toast('标准五级结构已加载到设计器', 'success');
+    }
+
+    // Auto-fill template name
+    if (!document.getElementById('tplName').value.trim()) {
+        document.getElementById('tplName').value = `${level1Name} ${level2Name} 教学档案`;
+    }
+
+    renderLayers();
+
+    // Scroll to designer
+    document.getElementById('customLayers').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ============================================================
+// Custom Structure Builder
+// ============================================================
+let customLayers = []; // tree: [{name, tag, type, children:[...]}]
+let layerIdCounter = 0;
+
+function newLayerNode(name = '', tag = '', type = 'folder') {
+    return { id: ++layerIdCounter, name, tag, type, children: [], collapsed: false };
+}
+
+function addLayer() {
+    customLayers.push(newLayerNode());
+    renderLayers();
+}
+
+function addChild(parentId) {
+    const parent = findNode(customLayers, parentId);
+    if (parent) {
+        parent.children.push(newLayerNode());
+        parent.collapsed = false;
+        renderLayers();
+    }
+}
+
+function removeLayer(id) {
+    customLayers = removeNode(customLayers, id);
+    renderLayers();
+}
+
+function findNode(nodes, id) {
+    for (const n of nodes) {
+        if (n.id === id) return n;
+        const found = findNode(n.children, id);
+        if (found) return found;
+    }
+    return null;
+}
+
+function removeNode(nodes, id) {
+    return nodes.filter(n => {
+        if (n.id === id) return false;
+        n.children = removeNode(n.children, id);
+        return true;
+    });
+}
+
+function duplicateLayer(id) {
+    function deepClone(node) {
+        const c = newLayerNode(node.name, node.tag, node.type);
+        c.children = node.children.map(deepClone);
+        return c;
+    }
+    function insertAfter(nodes, targetId, newNode) {
+        const result = [];
+        for (const n of nodes) {
+            result.push(n);
+            if (n.id === targetId) result.push(newNode);
+            else n.children = insertAfter(n.children, targetId, newNode);
+        }
+        return result;
+    }
+    const orig = findNode(customLayers, id);
+    if (orig) {
+        const clone = deepClone(orig);
+        customLayers = insertAfter(customLayers, id, clone);
+        renderLayers();
+    }
+}
+
+function moveLayer(id, dir) {
+    function doMove(nodes) {
+        const idx = nodes.findIndex(n => n.id === id);
+        if (idx >= 0) {
+            const newIdx = idx + dir;
+            if (newIdx >= 0 && newIdx < nodes.length) {
+                [nodes[idx], nodes[newIdx]] = [nodes[newIdx], nodes[idx]];
+                return true;
+            }
+        }
+        for (const n of nodes) {
+            if (doMove(n.children)) return true;
+        }
+        return false;
+    }
+    doMove(customLayers);
+    renderLayers();
+}
+
+function cloneFromTag(parentId, tag) {
+    if (!tag) return;
+    // Find the first node with this tag and deep-clone its children
+    function findByTag(nodes) {
+        for (const n of nodes) {
+            if (n.tag === tag) return n;
+            const f = findByTag(n.children);
+            if (f) return f;
+        }
+        return null;
+    }
+    const source = findByTag(customLayers);
+    if (!source) { toast('未找到该标记对应的结构', 'error'); return; }
+
+    function deepClone(node) {
+        const c = newLayerNode(node.name, node.tag, node.type);
+        c.children = node.children.map(deepClone);
+        return c;
+    }
+
+    const parent = findNode(customLayers, parentId);
+    if (parent) {
+        // Clone the source as a new child
+        parent.children.push(deepClone(source));
+        parent.collapsed = false;
+        renderLayers();
+        toast(`已从标记「${tag}」克隆结构`, 'success');
+    }
+}
+
+function getAllTags(nodes, exclude) {
+    let tags = [];
+    for (const n of nodes) {
+        if (n.tag && n.tag !== exclude) tags.push(n.tag);
+        tags = tags.concat(getAllTags(n.children, exclude));
+    }
+    return [...new Set(tags)];
+}
+
+function renderLayers() {
+    const container = document.getElementById('customLayers');
+    container.innerHTML = '';
+    customLayers.forEach(node => container.appendChild(renderLayerNode(node, 0)));
+}
+
+function renderLayerNode(node, depth) {
+    const div = document.createElement('div');
+    const depthClass = `depth-${Math.min(depth, 5)}`;
+    div.className = `layer-card ${depthClass}`;
+    div.dataset.id = node.id;
+
+    const allTags = getAllTags(customLayers, node.tag);
+    const tagOptions = allTags.map(t => `<option value="${t}">${t}</option>`).join('');
+
+    const typeIcon = node.type === 'file' ? '📄' : '📁';
+    const tagBadge = node.tag ? (node.type === 'file'
+        ? `<span class="tag-badge file-tag">📄 ${escapeHtml(node.tag)}</span>`
+        : `<span class="tag-badge folder-tag">🏷 ${escapeHtml(node.tag)}</span>`)
+        : '';
+
+    div.innerHTML = `
+        <div class="layer-header">
+            <span class="layer-depth-badge">第${depth + 1}级</span>
+            <input class="layer-name" value="${escapeHtml(node.name)}" placeholder="文件夹名称"
+                oninput="findNode(customLayers,${node.id}).name=this.value" />
+            <input class="layer-tag" value="${escapeHtml(node.tag)}" placeholder="标记（可选）"
+                oninput="findNode(customLayers,${node.id}).tag=this.value" title="设置标记后可复用此结构" />
+            <select class="layer-type-select" onchange="findNode(customLayers,${node.id}).type=this.value;renderLayers()">
+                <option value="folder" ${node.type==='folder'?'selected':''}>📁 目录</option>
+                <option value="file" ${node.type==='file'?'selected':''}>📄 文件存放</option>
+            </select>
+            ${tagBadge}
+            <span class="layer-actions">
+                <button class="la-btn" title="添加子目录" onclick="addChild(${node.id})">＋</button>
+                <button class="la-btn" title="复制此层" onclick="duplicateLayer(${node.id})">📋</button>
+                <button class="la-btn" title="上移" onclick="moveLayer(${node.id},-1)">↑</button>
+                <button class="la-btn" title="下移" onclick="moveLayer(${node.id},1)">↓</button>
+                <button class="la-btn del" title="删除" onclick="removeLayer(${node.id})">✕</button>
+            </span>
+        </div>
+        ${allTags.length > 0 ? `
+        <div class="tag-clone-row">
+            <label>快速克隆：</label>
+            <select id="tcs-${node.id}"><option value="">选择已有标记…</option>${tagOptions}</select>
+            <button class="sub-folder-btn create-btn" onclick="cloneFromTag(${node.id}, document.getElementById('tcs-${node.id}').value)">⚡ 克隆结构</button>
+        </div>` : ''}
+    `;
+
+    if (node.children.length > 0) {
+        const childrenWrap = document.createElement('div');
+        childrenWrap.style.paddingBottom = '4px';
+        node.children.forEach(child => {
+            childrenWrap.appendChild(renderLayerNode(child, depth + 1));
+        });
+        div.appendChild(childrenWrap);
+    }
+
+    return div;
+}
+
+// ---- Preview ----
+function previewCustom() {
+    if (customLayers.length === 0) { toast('请先添加目录层级', 'error'); return; }
+    const container = document.getElementById('customPreviewContent');
+    container.innerHTML = '';
+    function renderPreview(nodes, indent) {
+        nodes.forEach(node => {
+            if (!node.name) return;
+            const icon = node.type === 'file' ? '📄' : '📁';
+            const tagStr = node.tag ? ` <span style="color:var(--accent);font-size:11px;">[${node.tag}]</span>` : '';
+            const typeStr = node.type === 'file' ? ' <span style="color:var(--success);font-size:11px;">（文件存放）</span>' : '';
+            container.innerHTML += `<div class="path-level" style="margin-left:${indent}px;">
+                <span class="folder-icon">${icon}</span> ${escapeHtml(node.name)}${tagStr}${typeStr}
+            </div>`;
+            if (node.children.length > 0) renderPreview(node.children, indent + 20);
+        });
+    }
+    renderPreview(customLayers, 0);
+    document.getElementById('customPreview').style.display = 'block';
+}
+
+// ---- Save / Load templates ----
+async function refreshTplList() {
+    const res = await fetch('/api/templates').then(r => r.json());
+    if (!res.success) return;
+    const sel = document.getElementById('tplSelect');
+    sel.innerHTML = '<option value="">— 新建空白模板 —</option>';
+    res.templates.forEach(t => {
+        sel.innerHTML += `<option value="${t.id}">${escapeHtml(t.name)} (${t.layer_count}级)</option>`;
+    });
+}
+refreshTplList();
+
+function onTplSelectChange() {
+    document.getElementById('tplDeleteBtn').style.display =
+        document.getElementById('tplSelect').value ? 'inline-flex' : 'none';
+}
+
+async function saveTemplate() {
+    const name = document.getElementById('tplName').value.trim();
+    if (!name) { toast('请输入模板名称', 'error'); return; }
+    if (customLayers.length === 0) { toast('请先添加目录层级', 'error'); return; }
+
+    const res = await api('/api/templates', { name, layers: customLayers });
+    if (res.success) {
+        toast('模板保存成功', 'success');
+        refreshTplList();
+    } else {
+        toast(res.message, 'error');
+    }
+}
+
+async function loadTemplate() {
+    const id = document.getElementById('tplSelect').value;
+    if (!id) {
+        customLayers = [];
+        document.getElementById('tplName').value = '';
+        renderLayers();
+        toast('已清空，可开始新建', 'info');
+        return;
+    }
+    const res = await fetch(`/api/templates/${id}`).then(r => r.json());
+    if (res.success) {
+        const tpl = res.template;
+        document.getElementById('tplName').value = tpl.name || '';
+        // Re-assign IDs
+        function reassignIds(nodes) {
+            return nodes.map(n => {
+                const nn = newLayerNode(n.name, n.tag, n.type);
+                nn.children = reassignIds(n.children || []);
+                return nn;
+            });
+        }
+        customLayers = reassignIds(tpl.layers || []);
+        renderLayers();
+        toast('模板加载成功', 'success');
+    } else {
+        toast(res.message, 'error');
+    }
+}
+
+async function deleteTemplate() {
+    const id = document.getElementById('tplSelect').value;
+    if (!id) return;
+    if (!confirm('确认删除此模板？')) return;
+    await fetch(`/api/templates/${id}`, { method: 'DELETE' });
+    toast('模板已删除', 'success');
+    document.getElementById('tplSelect').value = '';
+    onTplSelectChange();
+    refreshTplList();
+}
+
+// ---- Build & Manage ----
+async function buildCustom() {
+    const basePath = document.getElementById('tplBasePath').value.trim();
+    if (!basePath) { toast('请输入创建根路径', 'error'); return; }
+    if (customLayers.length === 0) { toast('请先添加目录层级', 'error'); return; }
+
+    // Validate names
+    function validate(nodes) {
+        for (const n of nodes) {
+            if (!n.name.trim()) return false;
+            if (!validate(n.children)) return false;
+        }
+        return true;
+    }
+    if (!validate(customLayers)) { toast('所有目录名称不能为空', 'error'); return; }
+
+    const res = await api('/api/build_custom', { base_path: basePath, layers: customLayers });
+    if (res.success) {
+        toast(res.message, 'success');
+        showCustomManage(basePath);
+    } else {
+        toast(res.message, 'error');
+    }
+}
+
+async function showCustomManage(rootPath) {
+    // Scan and render file-type folders with upload widgets
+    const res = await api('/api/scan_structure', { root_path: rootPath });
+    if (!res.success) { toast(res.message, 'error'); return; }
+
+    document.getElementById('customManageSection').style.display = 'block';
+    document.getElementById('customManagePath').textContent = rootPath;
+
+    const body = document.getElementById('customManageBody');
+    body.innerHTML = '';
+
+    // Find all leaf folders (file-store targets) and intermediate folders
+    function collectLeaves(node, path) {
+        const results = [];
+        if (node.type === 'directory') {
+            const hasSubDirs = (node.children || []).some(c => c.type === 'directory');
+            if (!hasSubDirs) {
+                // Leaf directory - show as uploadable
+                results.push({ name: node.name, path: node.path, files: (node.children || []).filter(c => c.type === 'file') });
+            } else {
+                (node.children || []).forEach(c => {
+                    results.push(...collectLeaves(c, node.path));
+                });
+            }
+        }
+        return results;
+    }
+
+    const leaves = collectLeaves(res.tree, rootPath);
+
+    if (leaves.length === 0) {
+        body.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>未找到末级文件夹</p></div>';
+        return;
+    }
+
+    leaves.forEach((leaf, li) => {
+        const card = document.createElement('div');
+        card.className = 'cm-folder-card';
+
+        const relPath = leaf.path.replace(rootPath, '').replace(/^[\/\\]/, '');
+
+        card.innerHTML = `
+            <div class="cm-folder-header" onclick="this.nextElementSibling.classList.toggle('open');this.querySelector('.cm-chev').classList.toggle('open')">
+                <span class="cm-icon">📂</span>
+                <span class="cm-name" title="${escapeHtml(leaf.path)}">${escapeHtml(relPath || leaf.name)}</span>
+                <span class="cm-count" id="cmc-${li}">${leaf.files.length} 个文件</span>
+                <span class="cm-chev">▼</span>
+            </div>
+            <div class="cm-folder-body">
+                <div id="cmf-${li}"></div>
+                <div class="sub-upload-zone">
+                    📎 点击上传文件到此文件夹
+                    <input type="file" multiple onchange="customUpload(event,'${esc(leaf.path)}',${li})" />
+                </div>
+            </div>
+        `;
+        body.appendChild(card);
+
+        // Render existing files
+        const fileList = card.querySelector(`#cmf-${li}`);
+        leaf.files.forEach((f, fi) => {
+            fileList.appendChild(createFileRow(f, `cm${li}f${fi}`, () => showCustomManage(rootPath)));
+        });
+    });
+
+    document.getElementById('customManageSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function createFileRow(f, uid, refreshFn) {
+    const ext = (f.ext || f.name.split('.').pop()).replace('.','').toLowerCase();
+    const ficons = {pdf:'📄',doc:'📝',docx:'📝',ppt:'📊',pptx:'📊',xls:'📊',xlsx:'📊',jpg:'🖼️',png:'🖼️',jpeg:'🖼️'};
+    const sizeStr = (f.size||0) < 1024 ? (f.size||0)+'B' : (f.size||0)<1048576 ? ((f.size||0)/1024).toFixed(1)+'KB' : ((f.size||0)/1048576).toFixed(1)+'MB';
+
+    const row = document.createElement('div');
+    row.className = 'sub-file-row';
+    row.innerHTML = `
+        <span class="sf-icon">${ficons[ext]||'📄'}</span>
+        <span class="sf-name">${escapeHtml(f.name)}</span>
+        <span class="sf-size">${sizeStr}</span>
+        <span class="sf-actions">
+            <button class="sf-btn" title="预览" onclick="previewFile('${esc(f.path)}')">👁</button>
+            <button class="sf-btn" title="重命名" onclick="checkRenameFile('${esc(f.path)}','${esc(f.name)}')">✏️</button>
+            <button class="sf-btn" title="替换" onclick="customReplace('${esc(f.path)}')">🔄</button>
+            ${(ext==='doc'||ext==='docx') ? `<button class="sf-btn pdf-btn" title="转PDF" onclick="customWordToPdf('${esc(f.path)}')">PDF</button>` : ''}
+            <button class="sf-btn del-btn" title="删除" onclick="customDelete('${esc(f.path)}','${esc(f.name)}')">🗑</button>
+        </span>
+    `;
+    return row;
+}
+
+let _customManageRoot = '';
+async function customUpload(event, folderPath, li) {
+    _customManageRoot = document.getElementById('customManagePath').textContent;
+    const files = event.target.files;
+    if (!files.length) return;
+    let count = 0;
+    for (const file of files) {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('target_dir', folderPath);
+        const res = await fetch('/api/upload_file', { method:'POST', body:fd }).then(r=>r.json());
+        if (res.success) count++;
+        else toast(res.message, 'error');
+    }
+    if (count) toast(`上传 ${count} 个文件`, 'success');
+    event.target.value = '';
+    showCustomManage(_customManageRoot || folderPath.split('/').slice(0,-1).join('/'));
+}
+
+function customReplace(path) {
+    _customManageRoot = document.getElementById('customManagePath').textContent;
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.onchange = async () => {
+        if (!input.files.length) return;
+        const fd = new FormData();
+        fd.append('file', input.files[0]);
+        fd.append('target_path', path);
+        const res = await fetch('/api/replace_file', {method:'POST',body:fd}).then(r=>r.json());
+        if (res.success) { toast('替换成功','success'); showCustomManage(_customManageRoot); }
+        else toast(res.message,'error');
+    };
+    input.click();
+}
+
+async function customDelete(path, name) {
+    _customManageRoot = document.getElementById('customManagePath').textContent;
+    if (!confirm(`确定删除「${name}」？`)) return;
+    const res = await api('/api/delete_file', { path });
+    if (res.success) { toast('已删除','success'); showCustomManage(_customManageRoot); }
+    else toast(res.message,'error');
+}
+
+async function customWordToPdf(path) {
+    _customManageRoot = document.getElementById('customManagePath').textContent;
+    toast('转换中...','info');
+    const res = await api('/api/word_to_pdf', { file_path: path });
+    if (res.success) { toast(res.message,'success'); showCustomManage(_customManageRoot); }
+    else toast(res.message,'error');
+}
+
+// ============================================================
+// Modal
+// ============================================================
+function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+}
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeModal();
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+});
+</script>
+
+</body>
+</html>
